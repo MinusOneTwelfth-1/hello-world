@@ -251,7 +251,7 @@ console.log('lab.js')
         ctx.setLineDash([]);
 
         // Draw Spring
-        const currentLength = y - support_dY*pixelsPerMeter;
+        const currentLength = y - support_dY*pixelsPerMeter - anchorY;
         const turns = 15;
         ctx.strokeStyle = '#555';
         ctx.lineWidth = 2;
