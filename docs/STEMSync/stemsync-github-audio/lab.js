@@ -539,6 +539,6 @@ freq=1/2/Math.PI*Math.sqrt(k/mass)
 pumpFrequency=2*1.05*freq
 sigFrequency=freq / 1.05
 
-console.log("lab.js ====  4.6")
+console.log("lab.js ====  4.7")
 
 //# sourceURL=praveen.com/lab.js
