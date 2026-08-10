@@ -397,7 +397,7 @@ function simLoop(time) {
          if (! nonlinchk.checked){     // linear or nonlinear spring force 
         springForce = -k * (y_mtr - support_dY) ;
         }
-         else{ springForce= k* nonlinForce(-y_mtr, nl_a, nl_k, nl_xt)
+         else{ springForce= k* nonlinForce(-(y_mtr-support_dY), nl_a, nl_k, nl_xt)
          }
 
          dampingForce = - damping * v_mid;  // damping force
@@ -539,6 +539,6 @@ freq=1/2/Math.PI*Math.sqrt(k/mass)
 pumpThreshold=1/freq/2*1.05/2
 sigThreshold=1/freq/2/0.9
 
-console.log("lab.js ====  4.5")
+console.log("lab.js ====  4.6")
 
 //# sourceURL=praveen.com/lab.js
