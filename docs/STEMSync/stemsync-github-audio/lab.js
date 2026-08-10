@@ -354,7 +354,7 @@ function playBoing(ofst=0.2) {   //  ====== AUDIO "BOING"
 // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Physics Engine Loop @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 let tankFrequency = 1/ ( 1/ 2 / Math.PI * Math.sqrt (k/mass)  )
 let pumpFrequency= tankFrequency * 2.05
-let pumpAmplitude= 10
+let pumpAmplitude= 1
 
 let sigFrequency= tankFrequency / 1.05
 let sigAmplitude=5
@@ -383,6 +383,8 @@ function simLoop(time) {
         const y_mtr_change = v * clampedDt + 0.5 * acceleration * clampedDt*clampedDt;
         const y_mtr_old = y_mtr
         y_mtr = y_mtr + y_mtr_change;
+
+        support_Y = pumpAmplitude * Math.sin( 2 * Math.PI * pumpFrequency * time/1000)
     
      // ==== zero crossing detector
      if (y_mtr_old < 0  && y_mtr > 0 ) {zeroCrossingPeriod=(time-lastZeroTime)/1000; 
@@ -402,13 +404,11 @@ function simLoop(time) {
 
          dampingForce = - damping * v_mid;  // damping force
 
-  pumpForce = pumpAmplitude * Math.sin ( 2 * Math.PI * pumpFrequency * time/1000)
+//  pumpForce = pumpAmplitude * Math.sin ( 2 * Math.PI * pumpFrequency * time/1000)
    sigForce = sigAmplitude * Math.sin ( 2 * Math.PI * sigFrequency * time/1000)
 
-  
-
-document.title = pumpForce.toFixed(3) + "  " + sigForce.toFixed(3)   
-     const totalForce = springForce + dampingForce + pumpForce + sigForce
+document.title =  sigForce.toFixed(3)   
+     const totalForce = springForce + dampingForce + sigForce
          
          // ACCELERATION
          acceleration = totalForce / mass
