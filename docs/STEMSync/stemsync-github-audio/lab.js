@@ -536,8 +536,8 @@ window.addEventListener('message', (event) => {
 });
 
 freq=1/2/Math.PI*Math.sqrt(k/mass)
-pumpFrequency=2*1.05*freq
-sigFrequency=freq / 1.05
+pumpFrequency=2*1.025*freq
+sigFrequency=freq / 1.025
 
 console.log("lab.js ====  4.7")
 
