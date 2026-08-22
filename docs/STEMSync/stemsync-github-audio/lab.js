@@ -372,11 +372,7 @@ function simLoop(time){
          deltaTime = time - lastAnimTime;
   lastAnimTime = time;
                         doPhysicsLoop(time) ; 
-                        doPhysicsLoop(time+deltaTime/5) ; 
-                        doPhysicsLoop(time+ 2 * deltaTime/5) ; 
-                        doPhysicsLoop(time+ 3 * deltaTime/5) ; 
-                           doPhysicsLoop(time+ 4 * deltaTime/5) ; 
-                          doPhysicsLoop(time+ 5 * deltaTime/5) ; 
+                  
                        draw();  requestAnimationFrame(simLoop) } 
 
 function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
