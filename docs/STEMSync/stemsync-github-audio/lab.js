@@ -365,7 +365,10 @@ let sigForce = 0.
 let lastZeroTime=0 // for zero crossing measurement
 let zeroCrossingPeriod=1
 
-function simLoop(time){ doPhysicsLoop(time) ; draw();  requestAnimationFrame(simLoop) } 
+function simLoop(time){ doPhysicsLoop(time) ; 
+                        doPhysicsLoop(time) ; 
+                        doPhysicsLoop(time) ; 
+                       draw();  requestAnimationFrame(simLoop) } 
 
 function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   
   
