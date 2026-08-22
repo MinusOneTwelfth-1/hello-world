@@ -365,9 +365,9 @@ let sigForce = 0.
 let lastZeroTime=0 // for zero crossing measurement
 let zeroCrossingPeriod=1
 
+function simLoop(time){ doPhysicsLoop(time) ; draw();  requestAnimationFrame(simLoop) } 
 
-
-function simLoop(time) {
+function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   
   
         if (!isRunning) return;
 
@@ -446,8 +446,8 @@ document.title =  sigForce.toFixed(3)
         y += dyMeters * pixelsPerMeter;
    */
              
-        draw();
-        requestAnimationFrame(simLoop);
+   //     draw();
+     //   requestAnimationFrame(simLoop);
     }
 
     // Initial draw
