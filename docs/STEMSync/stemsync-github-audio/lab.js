@@ -371,8 +371,8 @@ function simLoop(time){
      if (!lastAnimTime) lastAnimTime = time;
          deltaTime = time - lastAnimTime;
   lastAnimTime = time;
-                        doPhysicsLoop(time) ; 
-                  
+                        doPhysicsLoop(  2*    (time + deltaTime/2)  ); 
+                        doPhysicsLoop(  2*    (time +  deltaTime)   )
                        draw();  requestAnimationFrame(simLoop) } 
 
 function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -526,6 +526,6 @@ freq=1/2/Math.PI*Math.sqrt(k/mass)
 pumpFrequency=2*1.025*freq
 sigFrequency=freq / 1.025
 
-console.log("lab.js ====  5.1")
+console.log("lab.js ====  5.2")
 
 //# sourceURL=praveen.com/lab.js
