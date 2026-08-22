@@ -384,7 +384,7 @@ function simLoop(time) {
         const y_mtr_old = y_mtr
         y_mtr = y_mtr + y_mtr_change;
 
-        support_Y = pumpAmplitude * Math.sin( 2 * Math.PI * pumpFrequency * time/1000)
+        support_dY = pumpAmplitude * Math.sin( 2 * Math.PI * pumpFrequency * time/1000)
     
      // ==== zero crossing detector
      if (y_mtr_old < 0  && y_mtr > 0 ) {zeroCrossingPeriod=(time-lastZeroTime)/1000; 
