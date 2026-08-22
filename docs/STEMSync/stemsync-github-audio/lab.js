@@ -364,13 +364,18 @@ let sigForce = 0.
 
 let lastZeroTime=0 // for zero crossing measurement
 let zeroCrossingPeriod=1
+let lastAnimTime=0;
 
-function simLoop(time){ doPhysicsLoop(time) ; 
+function simLoop(time){ 
+     if (!lastAnimTime) lastAnimTime = time;
+        let deltaTime = time - lastAnimTime;
+  lastAnimTime = time;
                         doPhysicsLoop(time) ; 
-                        doPhysicsLoop(time) ; 
+                        doPhysicsLoop(time+deltaTime/3) ; 
+                        doPhysicsLoop(time+ 2 * deltaTime/3) ; 
                        draw();  requestAnimationFrame(simLoop) } 
 
-function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   
+function doPhysicsLoop(time) { //  D@@2@@@@@    doPhysicsLoop()   @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
   
         if (!isRunning) return;
 
@@ -542,6 +547,6 @@ freq=1/2/Math.PI*Math.sqrt(k/mass)
 pumpFrequency=2*1.025*freq
 sigFrequency=freq / 1.025
 
-console.log("lab.js ====  5.0")
+console.log("lab.js ====  5.1")
 
 //# sourceURL=praveen.com/lab.js
