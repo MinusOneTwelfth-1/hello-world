@@ -365,10 +365,11 @@ let sigForce = 0.
 let lastZeroTime=0 // for zero crossing measurement
 let zeroCrossingPeriod=1
 let lastAnimTime=0;
+let deltaTime=0;
 
 function simLoop(time){ 
      if (!lastAnimTime) lastAnimTime = time;
-        let deltaTime = time - lastAnimTime;
+         deltaTime = time - lastAnimTime;
   lastAnimTime = time;
                         doPhysicsLoop(time) ; 
                         doPhysicsLoop(time+deltaTime/3) ; 
@@ -432,28 +433,7 @@ document.title =  sigForce.toFixed(3)
         const currentLengthMeters = (y - anchorY) / pixelsPerMeter;
         const restLengthMeters = restLength / pixelsPerMeter;
         const displacement = currentLengthMeters - restLengthMeters;
-         
-        /* =====================  OLD (NON-VERLET) commented out =========
-        let springForce;
-        // F = -k*(x-100) + m*g * 0.00  (linear) === no gravity in new version ===
-        if (! nonlinchk.checked){ 
-        springForce = -k * displacement;
-        }
-         else{ springForce= k* nonlinForce(-displacement, nl_a, nl_k, nl_xt)
-         }
-        const gravityForce = mass * g * 0;
-        const totalForce = springForce + gravityForce;
-
-        // Acceleration
-        const a = totalForce / mass;
-
-        // Update velocity and position
-        v += a * clampedDt;
-        const dyMeters = v * clampedDt;
-        y_mtr += dyMeters
-        y += dyMeters * pixelsPerMeter;
-   */
-             
+              
    //     draw();
      //   requestAnimationFrame(simLoop);
     }
