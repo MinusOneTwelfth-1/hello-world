@@ -95,7 +95,8 @@ outer shell == empty
   after the shadow root is populated (see below) -->
 
 <script>
- shad=document.getElementById("shadow-host")
+   const shadowDiv=document.querySelector('#shadow-host')
+const shad=document.getElementById("shadow-host")
 const tbox=document.getElementById("labHTML")
  
 console.log("putting html into lab shadowRoot")
