@@ -370,6 +370,7 @@ let deltaTime=0;
 function simLoop(time){ 
      if (!lastAnimTime) lastAnimTime = time;
          deltaTime = time - lastAnimTime;
+         deltaTime=Math.min(deltaTime,100)
   lastAnimTime = time;
                         doPhysicsLoop(  2*    (time + deltaTime/2)  ); 
                         doPhysicsLoop(  2*    (time +  deltaTime)   )
@@ -530,6 +531,6 @@ pumpAmplitude=0.5
 sigAmplitude=5.8
 damping=1
 
-console.log("lab.js ====  5.2")
+console.log("lab.js ====  5.3")
 
 //# sourceURL=praveen.com/lab.js
