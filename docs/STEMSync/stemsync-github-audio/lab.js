@@ -526,6 +526,10 @@ freq=1/2/Math.PI*Math.sqrt(k/mass)
 pumpFrequency=2*1.025*freq
 sigFrequency=freq / 1.025
 
+pumpAmplitude=0.5
+sigAmplitude=5.8
+damping=1
+
 console.log("lab.js ====  5.2")
 
 //# sourceURL=praveen.com/lab.js
