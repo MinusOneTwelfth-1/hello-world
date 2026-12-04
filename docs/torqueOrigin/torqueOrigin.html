@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First-Principles Torque & Mechanical Advantage</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>The Physical Origin of Torque & Mechanical Advantage</h1>
+    <p>Rigid T-frame held in static equilibrium purely by internal string tensions and radial compression</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="canvas-wrapper">
+    <div class="legend">
+      <div class="legend-item">
+        <div class="swatch" style="background: var(--arm-color);"></div>
+        Rigid Compression Arms (U = 1.0 m fixed)
+      </div>
+      <div class="legend-item">
+        <div class="swatch" style="background: var(--string-color);"></div>
+        Tension Strings (T_L, T_R)
+      </div>
+      <div class="legend-item">
+        <div class="swatch" style="background: var(--force-color);"></div>
+        Gravitational Loads (M_L, M_R)
+      </div>
+      <div class="legend-item">
+        <div class="swatch" style="background: var(--accent);"></div>
+        Radial Compression Reaction
+      </div>
+    </div>
+    <canvas id="simCanvas"></canvas>
+  </div>
+
+  <div class="controls">
+    <div>
+      <div class="section-label">EQUILIBRIUM SOLVER MODE</div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnAuto">Auto-Balance (Trig)</button>
+        <button class="mode-btn" id="btnManual">Trial & Error</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for="sliderL">Left Arm Length (L)</label>
+        <span class="val-badge" id="valL">1.00 m</span>
+      </div>
+      <input type="range" id="sliderL" min="0.4" max="2.0" step="0.05" value="1.0">
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for="sliderR">Right Arm Length (R)</label>
+        <span class="val-badge" id="valR">1.50 m</span>
+      </div>
+      <input type="range" id="sliderR" min="0.4" max="2.0" step="0.05" value="1.5">
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for="sliderML">Left Mass (M_L)</label>
+        <span class="val-badge" id="valML">3.00 kg</span>
+      </div>
+      <input type="range" id="sliderML" min="0.5" max="10.0" step="0.1" value="3.0">
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for="sliderMR">Right Mass (M_R)</label>
+        <span class="val-badge" id="valMR">2.00 kg</span>
+      </div>
+      <input type="range" id="sliderMR" min="0.2" max="15.0" step="0.05" value="2.0" disabled>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkVectors" checked>
+      Show Tension & Radial Force Vectors
+    </label>
+
+    <div id="statusPill" class="status-pill">SYSTEM IN STATIC EQUILIBRIUM</div>
+
+    <div class="readout-card">
+      <div class="readout-row">
+        <span>Left String Angle (α_L):</span>
+        <strong id="outAlphaL">45.0°</strong>
+      </div>
+      <div class="readout-row">
+        <span>Right String Angle (α_R):</span>
+        <strong id="outAlphaR">33.7°</strong>
+      </div>
+      <div class="readout-row">
+        <span>String Tensions (T_L / T_R):</span>
+        <strong id="outTensions">4.24g / 3.61g</strong>
+      </div>
+      <div class="divider"></div>
+      <div class="readout-row">
+        <span>Arm Ratio (R / L):</span>
+        <strong id="outArmRatio">1.50</strong>
+      </div>
+      <div class="readout-row">
+        <span>Emergent MA (M_L / M_R):</span>
+        <strong id="outMA" class="accent-text">1.50</strong>
+      </div>
+      <div class="readout-row">
+        <span>Deflection Angle (θ):</span>
+        <strong id="outTheta">0.00°</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="physics.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
