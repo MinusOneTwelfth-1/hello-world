@@ -242,3 +242,5 @@ input[type="range"]:disabled {
     height: 500px;
   }
 }
+
+h3.psb_MA_legend {padding-top: 0.8em; padding-bottom:0.8em;}
