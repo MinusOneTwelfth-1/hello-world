@@ -19,6 +19,7 @@ const ui = {
   outTensions: document.getElementById('outTensions'),
   outArmRatio: document.getElementById('outArmRatio'),
   outMA: document.getElementById('outMA'),
+  ui.outMA_legend: document.getElementById('ui.outMA-legend')
   outTheta: document.getElementById('outTheta')
 };
 
@@ -50,6 +51,7 @@ function updateControls() {
 
   ui.outArmRatio.textContent = (sim.R / sim.L).toFixed(2);
   ui.outMA.textContent = (sim.ML / sim.MR).toFixed(2);
+  ui.outMA_legend.textContent = outMA.textContent
 }
 
 ui.btnAuto.addEventListener('click', () => {
