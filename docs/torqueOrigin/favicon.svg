@@ -1,0 +1,13 @@
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <!-- Background -->
+  <rect width="64" height="64" rx="12" fill="#182438"/>
+  
+  <!-- Heavy Weight (Orange Circle) -->
+  <circle cx="19.5" cy="23.5" r="8.5" fill="#F96328"/>
+  
+  <!-- Tilted Lever Bar -->
+  <line x1="10" y1="38" x2="54" y2="25" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  
+  <!-- Fulcrum (White Triangle) -->
+  <polygon points="32,33 21,51 43,51" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>
