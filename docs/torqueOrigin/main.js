@@ -19,7 +19,7 @@ const ui = {
   outTensions: document.getElementById('outTensions'),
   outArmRatio: document.getElementById('outArmRatio'),
   outMA: document.getElementById('outMA'),
-  ui.outMA_legend: document.getElementById('ui.outMA-legend')
+  ui.outMA_legend: document.getElementById('ui.outMA-legend'),
   outTheta: document.getElementById('outTheta')
 };
 
