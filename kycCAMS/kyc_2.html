@@ -14,8 +14,11 @@
   }
 
   .overlay-item {
+   font-size: 14pt;
+    font-weight: bold;
     border: none;
     position: absolute;
+   height: 16pt;
     /* Optional: shifts the pin so its center is on the coordinate, not its top-left */
     
   }
@@ -57,9 +60,9 @@ function addFormField(type, x, y, width = null, height = null, id="unk", value="
 // Examples:
 //addFormField('text', 120, 85, 250, 24);  // Text box at (120, 85), 250px wide, 24px tall
 //addFormField('checkbox', 45, 140);        // Checkbox at (45, 140)
-  addFormField('text', 550, 85, 200, 14,"mobile","+91 9825707822");  // Text box at (120, 85), 250px wide, 24px tall
-  addFormField('text', 90, 110, 350, 14,"email");  // Text box at (120, 85), 250px wide, 24px tall
-  addFormField('text', 320, 340, 150, 14,"place","Ahmedabad");  // Text box at (120, 85), 250px wide, 24px tall
+  addFormField('text', 550, 85, 200, 18,"mobile","+91 9825707822");  // Text box at (120, 85), 250px wide, 24px tall
+  addFormField('text', 90, 110, 350, 18,"email","praveen.bharadhwaj@gmail.com");  // Text box at (120, 85), 250px wide, 24px tall
+  addFormField('text', 320, 340, 150, 18,"place","Ahmedabad");  // Text box at (120, 85), 250px wide, 24px tall
 </script>
 
 </body>

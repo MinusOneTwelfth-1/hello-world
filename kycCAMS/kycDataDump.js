@@ -37,7 +37,7 @@ function dumpCheckBoxes(){
 chekz=document.getElementsByClassName("checkbox")
 for (i=0; i<chekz.length; i++)  {
    chk=chekz[i]
-  itm=[chk.id, chk.checked]
+  itm=[chk.id, chk.checked, chk.style.top, chk.style.left]
     console.log(JSON.stringify(itm))
    dumpCheck.push(itm) 
 } 
@@ -62,6 +62,7 @@ function loadChecks(){
          zz.style.top=chek.style.top
          zz.style.left=chek.style.left
          zz.style.transform=   " translate(-5px, 10px)";
+         zz.style.fontSize="20pt";
          }
     }
     

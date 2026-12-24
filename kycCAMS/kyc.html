@@ -80,10 +80,15 @@
       left: 313.2px;
       top: 236.6px;
     }
+
+@media print {
+.dontPrint {display:none !important;}
+
+}
   </style>
 </head>
 <body>
- <div> 
+ <div class="dontPrint"> 
       <select id="choosePerson">
         <option>psb</option>
         <option>preethi</option>
@@ -93,7 +98,8 @@
        <button type="button" id="btnLoad">Load</button>
  </div> 
   <div class="form" id="theForm">
-    <img src="kyc_img.png" alt="Know Your Customer application form">
+    <img src="kyc_img.png" alt="Know Your Customer application form"
+     style="filter: brightness(75%) contrast(200%)" >
 
     <input class="form-control checkbox" id="application-type-new"
            type="checkbox" aria-label="Application Type — New">
@@ -278,7 +284,7 @@
            style="left: 228.9px; top: 611px; width: 306.2px; height: 14px;">
     <input class="form-control checkbox" id="poi-aadhaar-possession"
            type="checkbox" aria-label="F — Proof of Possession of Aadhaar"
-           style="left: 51px; top: 633.4px;">
+           style="left: 51px; top: 623.4px;">
     <input class="form-control checkbox" id="poi-ekyc-authentication"
            type="checkbox" aria-label="II — E-KYC Authentication"
            style="left: 51px; top: 654.2px;">
