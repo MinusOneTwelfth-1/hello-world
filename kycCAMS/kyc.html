@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KYC</title>
+  <style>
+    .form {
+      position: relative;
+      display: inline-block;
+      margin: 0.7em;
+      line-height: 0;
+    }
+
+    .form > img {
+      display: block;
+      width: 794px;
+      height: 1123px;
+    }
+
+    .form-control {
+      position: absolute;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    .checkbox {
+      width: 13.9px;
+      height: 13.9px;
+      appearance: none;
+      border: 1px solid #7a7a7a;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .checkbox:checked {
+      background: #fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l2.5 2.5L10 3' fill='none' stroke='%231e4c78' stroke-width='2'/%3E%3C/svg%3E")
+        center / 11px 11px no-repeat;
+    }
+
+    .checkbox:focus-visible,
+    .text-grid:focus-visible {
+      outline: 2px solid #2f76b8;
+      outline-offset: 1px;
+    }
+
+    .image-upload {
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .text-grid {
+      width: 211.9px;
+      height: 14px;
+      padding: 0;
+      border: 0;
+      background: #fff;
+      font: 14.8px monospace;
+      color: #111;
+      text-transform: uppercase;
+	font-weight: bold;
+    }
+
+    #application-type-new {
+      left: 313.2px;
+      top: 198px;
+    }
+
+    #application-type-update {
+      left: 375.8px;
+      top: 198px;
+    }
+
+    #kyc-number {
+      left: 313.2px;
+      top: 212.6px;
+    }
+
+    #account-type-normal {
+      left: 313.2px;
+      top: 236.6px;
+    }
+  </style>
+</head>
+<body>
+ <div> 
+      <select id="choosePerson">
+        <option>psb</option>
+        <option>preethi</option>
+      
+      </select>
+      <button type="button" id="btnSave">Save</button>
+       <button type="button" id="btnLoad">Load</button>
+ </div> 
+  <div class="form" id="theForm">
+    <img src="kyc_img.png" alt="Know Your Customer application form">
+
+    <input class="form-control checkbox" id="application-type-new"
+           type="checkbox" aria-label="Application Type — New">
+    <input class="form-control checkbox" id="application-type-update"
+           type="checkbox" aria-label="Application Type — Update">
+    <input class="form-control text-grid" id="kyc-number"
+           type="text" maxlength="25" aria-label="KYC Number">
+    <input class="form-control checkbox" id="account-type-normal"
+           type="checkbox" aria-label="Account Type — Normal">
+
+    <input class="form-control checkbox" id="section-1-marker"
+           type="checkbox" aria-label="Section 1 — Personal Details"
+           style="left: 41.8px; top: 252.9px;">
+    <input class="form-control checkbox" id="name-same-as-id"
+           type="checkbox" aria-label="Name (Same as ID proof)" required
+           style="left: 37.9px; top: 287.7px;">
+    <input class="form-control text-grid" id="name-prefix"
+           type="text" maxlength="25" aria-label="Name — Prefix" required
+           style="left: 173.2px; top: 287.7px; width: 40.9px; height: 14px;">
+    <input class="form-control text-grid" id="first-name"
+           type="text" maxlength="25" aria-label="First Name" required
+           style="left: 228.9px; top: 287.7px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="middle-name"
+           type="text" maxlength="25" aria-label="Middle Name"
+           style="left: 408.3px; top: 287.7px; width: 160.1px; height: 14px;">
+    <input class="form-control text-grid" id="last-name"
+           type="text" maxlength="25" aria-label="Last Name"
+           style="left: 589.3px; top: 287.7px; width: 160.1px; height: 14px;">
+
+    <input class="form-control text-grid" id="maiden-name-prefix"
+           type="text" maxlength="25" aria-label="Maiden Name — Prefix"
+           style="left: 173.2px; top: 305.4px; width: 40.9px; height: 14px;">
+    <input class="form-control text-grid" id="maiden-first-name"
+           type="text" maxlength="25" aria-label="Maiden Name — First Name"
+           style="left: 228.9px; top: 305.4px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="maiden-middle-name"
+           type="text" maxlength="25" aria-label="Maiden Name — Middle Name"
+           style="left: 408.3px; top: 305.4px; width: 160.1px; height: 14px;">
+    <input class="form-control text-grid" id="maiden-last-name"
+           type="text" maxlength="25" aria-label="Maiden Name — Last Name"
+           style="left: 589.3px; top: 305.4px; width: 160.1px; height: 14px;">
+
+    <input class="form-control text-grid" id="father-spouse-prefix"
+           type="text" maxlength="25" aria-label="Father / Spouse Name — Prefix" required
+           style="left: 173.2px; top: 325.6px; width: 40.9px; height: 14px;">
+    <input class="form-control text-grid" id="father-spouse-first-name"
+           type="text" maxlength="25" aria-label="Father / Spouse Name — First Name" required
+           style="left: 228.9px; top: 325.6px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="father-spouse-middle-name"
+           type="text" maxlength="25" aria-label="Father / Spouse Name — Middle Name"
+           style="left: 408.3px; top: 325.6px; width: 160.1px; height: 14px;">
+    <input class="form-control text-grid" id="father-spouse-last-name"
+           type="text" maxlength="25" aria-label="Father / Spouse Name — Last Name"
+           style="left: 589.3px; top: 325.6px; width: 160.1px; height: 14px;">
+
+    <input class="form-control text-grid" id="mother-name-prefix"
+           type="text" maxlength="25" aria-label="Mother Name — Prefix"
+           style="left: 173.2px; top: 344.2px; width: 40.9px; height: 14px;">
+    <input class="form-control text-grid" id="mother-first-name"
+           type="text" maxlength="25" aria-label="Mother Name — First Name"
+           style="left: 228.9px; top: 344.2px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="mother-middle-name"
+           type="text" maxlength="25" aria-label="Mother Name — Middle Name"
+           style="left: 408.3px; top: 344.2px; width: 160.1px; height: 14px;">
+    <input class="form-control text-grid" id="mother-last-name"
+           type="text" maxlength="25" aria-label="Mother Name — Last Name"
+           style="left: 589.3px; top: 344.2px; width: 160.1px; height: 14px;">
+
+    <input class="form-control text-grid" id="date-of-birth-day"
+           type="text" maxlength="25" aria-label="Date of Birth — DD" required
+           style="left: 173.2px; top: 361.9px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="date-of-birth-month"
+           type="text" maxlength="25" aria-label="Date of Birth — MM" required
+           style="left: 219.6px; top: 361.9px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="date-of-birth-year"
+           type="text" maxlength="25" aria-label="Date of Birth — YYYY" required
+           style="left: 263.7px; top: 361.9px; width: 61.8px; height: 14px;">
+
+    <input class="form-control checkbox" id="gender-male"
+           type="checkbox" aria-label="Gender — M Male" required
+           style="left: 173.2px; top: 383.6px;">
+    <input class="form-control checkbox" id="gender-female"
+           type="checkbox" aria-label="Gender — F Female" required
+           style="left: 292.3px; top: 383.6px;">
+    <input class="form-control checkbox" id="gender-transgender"
+           type="checkbox" aria-label="Gender — T Transgender" required
+           style="left: 399px; top: 383.6px;">
+
+    <input class="form-control text-grid" id="pan"
+           type="text" maxlength="25" aria-label="PAN" required
+           style="left: 173.2px; top: 402.2px; width: 134.6px; height: 14px;">
+    <input class="form-control checkbox" id="form-60-furnished"
+           type="checkbox" aria-label="FORM 60 furnished"
+           style="left: 399px; top: 402.2px;">
+
+    <input class="form-control checkbox" id="marital-status-married"
+           type="checkbox" aria-label="Marital Status — Married" required
+           style="left: 173.2px; top: 423.7px;">
+    <input class="form-control checkbox" id="marital-status-unmarried"
+           type="checkbox" aria-label="Marital Status — Unmarried" required
+           style="left: 292.3px; top: 423.7px;">
+    <input class="form-control checkbox" id="marital-status-others"
+           type="checkbox" aria-label="Marital Status — Others" required
+           style="left: 399px; top: 423.7px;">
+
+    <input class="form-control checkbox" id="citizenship-indian"
+           type="checkbox" aria-label="Citizenship — IN Indian" required
+           style="left: 173.2px; top: 444.6px;">
+    <input class="form-control checkbox" id="citizenship-others-country"
+           type="checkbox" aria-label="Citizenship — Others (Country)"
+           style="left: 292.3px; top: 444.6px;">
+    <input class="form-control text-grid" id="citizenship-country-name"
+           type="text" maxlength="25" aria-label="Citizenship — Country"
+           style="left: 348px; top: 449.3px; width: 193.4px; height: 14px;">
+    <input class="form-control text-grid" id="citizenship-country-code"
+           type="text" maxlength="25" aria-label="Citizenship — Country Code"
+           style="left: 635.7px; top: 444.6px; width: 24.7px; height: 14px;">
+
+    <input class="form-control checkbox" id="residential-status-resident-individual"
+           type="checkbox" aria-label="Residential Status — Resident Individual" required
+           style="left: 173.2px; top: 464px;">
+    <input class="form-control checkbox" id="residential-status-non-resident-indian"
+           type="checkbox" aria-label="Residential Status — Non Resident Indian" required
+           style="left: 292.3px; top: 464px;">
+    <input class="form-control checkbox" id="residential-status-foreign-national"
+           type="checkbox" aria-label="Residential Status — Foreign National" required
+           style="left: 399px; top: 464px;">
+    <input class="form-control checkbox" id="residential-status-person-indian-origin"
+           type="checkbox" aria-label="Residential Status — Person of Indian Origin" required
+           style="left: 511.9px; top: 464px;">
+
+    <input class="form-control checkbox" id="section-2-marker"
+           type="checkbox" aria-label="Section 2 — Proof of Identity and Address"
+           style="left: 41.8px; top: 483.4px;">
+    <input class="form-control checkbox" id="poi-passport"
+           type="checkbox" aria-label="A — Passport Number"
+           style="left: 51px; top: 522px;">
+    <input class="form-control text-grid" id="poi-passport-number"
+           type="text" maxlength="25" aria-label="Passport Number"
+           style="left: 163.9px; top: 522px; width: 106.7px; height: 14px;">
+    <input class="form-control text-grid" id="poi-passport-expiry-day"
+           type="text" maxlength="25" aria-label="Passport Expiry Date — DD"
+           style="left: 415.3px; top: 522px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="poi-passport-expiry-month"
+           type="text" maxlength="25" aria-label="Passport Expiry Date — MM"
+           style="left: 460.2px; top: 522px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="poi-passport-expiry-year"
+           type="text" maxlength="25" aria-label="Passport Expiry Date — YYYY"
+           style="left: 505.8px; top: 522px; width: 61.8px; height: 14px;">
+    <input class="form-control checkbox" id="poi-voter-id"
+           type="checkbox" aria-label="B — Voter ID Card"
+           style="left: 51px; top: 544.4px;">
+    <input class="form-control text-grid" id="poi-voter-id-number"
+           type="text" maxlength="25" aria-label="Voter ID Card Number"
+           style="left: 163.9px; top: 544.4px; width: 185.6px; height: 14px;">
+    <input class="form-control checkbox" id="poi-driving-licence"
+           type="checkbox" aria-label="C — Driving Licence"
+           style="left: 51px; top: 566.9px;">
+    <input class="form-control text-grid" id="poi-driving-licence-number"
+           type="text" maxlength="25" aria-label="Driving Licence Number"
+           style="left: 163.9px; top: 566.9px; width: 199.5px; height: 14px;">
+    <input class="form-control text-grid" id="poi-driving-licence-expiry-day"
+           type="text" maxlength="25" aria-label="Driving Licence Expiry Date — DD"
+           style="left: 498.8px; top: 566.9px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="poi-driving-licence-expiry-month"
+           type="text" maxlength="25" aria-label="Driving Licence Expiry Date — MM"
+           style="left: 541.4px; top: 566.9px; width: 32.5px; height: 14px;">
+    <input class="form-control text-grid" id="poi-driving-licence-expiry-year"
+           type="text" maxlength="25" aria-label="Driving Licence Expiry Date — YYYY"
+           style="left: 584.6px; top: 566.9px; width: 61.8px; height: 14px;">
+    <input class="form-control checkbox" id="poi-nrega-job-card"
+           type="checkbox" aria-label="D — NREGA Job Card"
+           style="left: 51px; top: 588.5px;">
+    <input class="form-control text-grid" id="poi-nrega-job-card-number"
+           type="text" maxlength="25" aria-label="NREGA Job Card Number"
+           style="left: 163.9px; top: 588.5px; width: 329.4px; height: 14px;">
+    <input class="form-control checkbox" id="poi-npr-letter"
+           type="checkbox" aria-label="E — National Population Register Letter"
+           style="left: 51px; top: 611px;">
+    <input class="form-control text-grid" id="poi-npr-letter-number"
+           type="text" maxlength="25" aria-label="National Population Register Letter Number"
+           style="left: 228.9px; top: 611px; width: 306.2px; height: 14px;">
+    <input class="form-control checkbox" id="poi-aadhaar-possession"
+           type="checkbox" aria-label="F — Proof of Possession of Aadhaar"
+           style="left: 51px; top: 633.4px;">
+    <input class="form-control checkbox" id="poi-ekyc-authentication"
+           type="checkbox" aria-label="II — E-KYC Authentication"
+           style="left: 51px; top: 654.2px;">
+    <input class="form-control checkbox" id="poi-offline-aadhaar-verification"
+           type="checkbox" aria-label="III — Offline verification of Aadhaar"
+           style="left: 51px; top: 676.6px;">
+
+    <input class="form-control image-upload" id="photo"
+           type="file" accept="image/*" aria-label="PHOTO / Signature or Thumb Impression" required
+           style="left: 432.6px; top: 351.1px; width: 70.6px; height: 94.3px;">
+
+    <input class="form-control text-grid" id="poi-address-line-1"
+           type="text" maxlength="25" aria-label="Address — Line 1" required
+           style="left: 102.1px; top: 703px; width: 645px; height: 14px;">
+    <input class="form-control text-grid" id="poi-address-line-2"
+           type="text" maxlength="25" aria-label="Address — Line 2"
+           style="left: 102.1px; top: 726.2px; width: 645px; height: 14px;">
+    <input class="form-control text-grid" id="poi-address-line-3"
+           type="text" maxlength="25" aria-label="Address — Line 3"
+           style="left: 102.1px; top: 747.9px; width: 396.7px; height: 14px;">
+    <input class="form-control text-grid" id="poi-city-town-village"
+           type="text" maxlength="25" aria-label="City/Town/Village" required
+           style="left: 614.8px; top: 747.9px; width: 132.2px; height: 14px;">
+    <input class="form-control text-grid" id="poi-district"
+           type="text" maxlength="25" aria-label="District" required
+           style="left: 102.1px; top: 770.2px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="poi-pin-post-code"
+           type="text" maxlength="25" aria-label="Pin/Post Code" required
+           style="left: 349.5px; top: 770.2px; width: 80.4px; height: 14px;">
+    <input class="form-control text-grid" id="poi-state-ut-code"
+           type="text" maxlength="25" aria-label="State/U.T Code" required
+           style="left: 542.9px; top: 770.2px; width: 27px; height: 14px;">
+    <input class="form-control text-grid" id="poi-iso3166-country-code"
+           type="text" maxlength="25" aria-label="ISO 3166 Country Code" required
+           style="left: 720px; top: 770.2px; width: 27px; height: 14px;">
+
+    <input class="form-control checkbox" id="section-3-marker"
+           type="checkbox" aria-label="Section 3 — Current Address Details"
+           style="left: 41.8px; top: 787.3px;">
+    <input class="form-control checkbox" id="current-address-same-as-above"
+           type="checkbox" aria-label="Same as above mentioned address"
+           style="left: 41.8px; top: 807.4px;">
+    <input class="form-control checkbox" id="current-poa-passport"
+           type="checkbox" aria-label="A — Passport Number"
+           style="left: 51px; top: 843px;">
+    <input class="form-control text-grid" id="current-poa-passport-number"
+           type="text" maxlength="25" aria-label="Current Address — Passport Number"
+           style="left: 163.9px; top: 843px; width: 106.7px; height: 14px;">
+    <input class="form-control checkbox" id="current-poa-voter-id"
+           type="checkbox" aria-label="B — Voter ID Card"
+           style="left: 51px; top: 864.5px;">
+    <input class="form-control text-grid" id="current-poa-voter-id-number"
+           type="text" maxlength="25" aria-label="Current Address — Voter ID Card Number"
+           style="left: 163.9px; top: 864.5px; width: 185.6px; height: 14px;">
+    <input class="form-control checkbox" id="current-poa-driving-licence"
+           type="checkbox" aria-label="C — Driving Licence"
+           style="left: 51px; top: 887.1px;">
+    <input class="form-control text-grid" id="current-poa-driving-licence-number"
+           type="text" maxlength="25" aria-label="Current Address — Driving Licence Number"
+           style="left: 163.9px; top: 887.1px; width: 199.5px; height: 14px;">
+    <input class="form-control checkbox" id="current-poa-nrega-job-card"
+           type="checkbox" aria-label="D — NREGA Job Card"
+           style="left: 51px; top: 909.4px;">
+    <input class="form-control text-grid" id="current-poa-nrega-job-card-number"
+           type="text" maxlength="25" aria-label="Current Address — NREGA Job Card Number"
+           style="left: 163.9px; top: 909.4px; width: 329.4px; height: 14px;">
+    <input class="form-control checkbox" id="current-poa-npr-letter"
+           type="checkbox" aria-label="E — National Population Register Letter"
+           style="left: 51px; top: 931.8px;">
+    <input class="form-control text-grid" id="current-poa-npr-letter-number"
+           type="text" maxlength="25" aria-label="Current Address — National Population Register Letter Number"
+           style="left: 228.9px; top: 931.8px; width: 306.2px; height: 14px;">
+    <input class="form-control checkbox" id="current-poa-aadhaar-possession"
+           type="checkbox" aria-label="F — Proof of Possession of Aadhaar"
+           style="left: 51px; top: 954.3px;">
+    <input class="form-control checkbox" id="current-poa-ekyc-authentication"
+           type="checkbox" aria-label="II — E-KYC Authentication"
+           style="left: 51px; top: 976.7px;">
+    <input class="form-control checkbox" id="current-poa-offline-aadhaar-verification"
+           type="checkbox" aria-label="III — Offline verification of Aadhaar"
+           style="left: 51px; top: 999.1px;">
+    <input class="form-control checkbox" id="current-poa-deemed-proof-address"
+           type="checkbox" aria-label="IV — Deemed Proof of Address"
+           style="left: 51px; top: 1021.6px;">
+    <input class="form-control text-grid" id="current-poa-deemed-document-type-code"
+           type="text" maxlength="25" aria-label="Deemed Proof of Address — Document Type Code"
+           style="left: 279.9px; top: 1021.6px; width: 32.5px; height: 14px;">
+
+    <input class="form-control text-grid" id="current-address-line-1"
+           type="text" maxlength="25" aria-label="Current Address — Line 1" required
+           style="left: 102.1px; top: 1050.1px; width: 645px; height: 14px;">
+    <input class="form-control text-grid" id="current-address-line-2"
+           type="text" maxlength="25" aria-label="Current Address — Line 2"
+           style="left: 102.1px; top: 1072.7px; width: 645px; height: 14px;">
+    <input class="form-control text-grid" id="current-address-line-3"
+           type="text" maxlength="25" aria-label="Current Address — Line 3"
+           style="left: 102.1px; top: 1094.2px; width: 396.7px; height: 14px;">
+    <input class="form-control text-grid" id="current-city-town-village"
+           type="text" maxlength="25" aria-label="Current Address — City/Town/Village" required
+           style="left: 614.8px; top: 1094.2px; width: 132.2px; height: 14px;">
+    <input class="form-control text-grid" id="current-district"
+           type="text" maxlength="25" aria-label="Current Address — District" required
+           style="left: 102.1px; top: 1116.7px; width: 159.3px; height: 14px;">
+    <input class="form-control text-grid" id="current-pin-post-code"
+           type="text" maxlength="25" aria-label="Current Address — Pin/Post Code" required
+           style="left: 349.5px; top: 1116.7px; width: 80.4px; height: 14px;">
+    <input class="form-control text-grid" id="current-state-ut-code"
+           type="text" maxlength="25" aria-label="Current Address — State/U.T Code" required
+           style="left: 542.9px; top: 1116.7px; width: 27px; height: 14px;">
+    <input class="form-control text-grid" id="current-iso3166-country-code"
+           type="text" maxlength="25" aria-label="Current Address — ISO 3166 Country Code" required
+           style="left: 720px; top: 1116.7px; width: 27px; height: 14px;">
+  </div>
+
+<script>
+boxz=document.getElementsByClassName("text-grid")
+for (i=0; i<boxz.length-1; i++){
+box=boxz[i]
+    box.maxLength=150
+    box.style.height="17px"
+    
+}
+
+document.getElementById("btnLoad").addEventListener( "click",()=> {
+    console.log("aaa")
+     dumpAll= textData[ document.getElementById("choosePerson").value]                                                             
+     console.log(dumpAll[2]   )                                                          
+     fillTextBoxes()
+     loadChecks()                                                             
+            })
+</script>
+<script src="kycDataDump.js"></script>
+<script src="data.js"></script>
+
+</body>
+</html>

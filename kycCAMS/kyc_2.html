@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KYC</title>
+<style>
+ .image-container {
+    position: relative;
+    display: inline-block; /* Shrinks wrapper to fit the image tightly */
+  }
+  
+  .image-container img {
+    display: block; /* Removes tiny bottom whitespace gap */
+  }
+
+  .overlay-item {
+    border: none;
+    position: absolute;
+    /* Optional: shifts the pin so its center is on the coordinate, not its top-left */
+    
+  }
+
+</style>
+
+
+
+</head>
+<body>
+
+<div class="image-container">
+<img src="kyc_img_2.png" id="target-img">
+<input type="text" class="overlay-item" id="just-testing" value="hello testing">
+</div>
+
+<script>
+const container = document.querySelector('.image-container');
+
+function addFormField(type, x, y, width = null, height = null, id="unk", value="") {
+  const input = document.createElement('input');
+  input.type = type; // 'text' or 'checkbox'
+  input.className = 'overlay-item';
+  input.id=id;
+  input.value=value
+  
+  // Position at your known coordinates
+  input.style.left = `${x}px`;
+  input.style.top = `${y}px`;
+  
+  // Optional: Size the input to match the box/line in the image
+  if (width) input.style.width = `${width}px`;
+  if (height) input.style.height = `${height}px`;
+  
+  container.appendChild(input);
+  return input;
+}
+
+// Examples:
+//addFormField('text', 120, 85, 250, 24);  // Text box at (120, 85), 250px wide, 24px tall
+//addFormField('checkbox', 45, 140);        // Checkbox at (45, 140)
+  addFormField('text', 550, 85, 200, 14,"mobile","+91 9825707822");  // Text box at (120, 85), 250px wide, 24px tall
+  addFormField('text', 90, 110, 350, 14,"email");  // Text box at (120, 85), 250px wide, 24px tall
+  addFormField('text', 320, 340, 150, 14,"place","Ahmedabad");  // Text box at (120, 85), 250px wide, 24px tall
+</script>
+
+</body>
+
+</html>

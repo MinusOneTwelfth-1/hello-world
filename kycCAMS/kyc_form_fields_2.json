@@ -1,0 +1,343 @@
+{
+  "form_sections": [
+    {
+      "section": "4. Contact Details",
+      "elements": [
+        {
+          "type": "checkbox",
+          "label": "4. Contact Details (Section Header Checkbox)",
+          "position": { "x": 52, "y": 59 },
+          "width": 13,
+          "height": 11
+        },
+        {
+          "type": "text_field",
+          "label": "Tel. (Off)",
+          "format": "11 character boxes",
+          "position": { "x": 102, "y": 78 },
+          "width": 211,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Tel. (Res)",
+          "format": "11 character boxes",
+          "position": { "x": 388, "y": 78 },
+          "width": 211,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Mobile (Country Code)",
+          "format": "3 character boxes",
+          "position": { "x": 686, "y": 78 },
+          "width": 57,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Mobile (Number)",
+          "format": "10 character boxes",
+          "position": { "x": 763, "y": 78 },
+          "width": 191,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Email ID",
+          "format": "44 character boxes",
+          "position": { "x": 102, "y": 97 },
+          "width": 852,
+          "height": 13
+        }
+      ]
+    },
+    {
+      "section": "5. Remarks (If any)",
+      "elements": [
+        {
+          "type": "checkbox",
+          "label": "5. Remarks (If any) (Section Header Checkbox)",
+          "position": { "x": 52, "y": 122 },
+          "width": 13,
+          "height": 11
+        },
+        {
+          "type": "text_field",
+          "label": "Remarks",
+          "format": "4 rows x 47 character boxes",
+          "position": { "x": 47, "y": 139 },
+          "width": 907,
+          "height": 53
+        }
+      ]
+    },
+    {
+      "section": "6. Applicant Declaration",
+      "elements": [
+        {
+          "type": "text_field",
+          "label": "Date (DD)",
+          "format": "2 character boxes",
+          "position": { "x": 85, "y": 302 },
+          "width": 38,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Date (MM)",
+          "format": "2 character boxes",
+          "position": { "x": 138, "y": 302 },
+          "width": 38,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Date (YYYY)",
+          "format": "4 character boxes",
+          "position": { "x": 191, "y": 302 },
+          "width": 77,
+          "height": 13
+        },
+        {
+          "type": "text_field",
+          "label": "Place",
+          "format": "13 character boxes",
+          "position": { "x": 396, "y": 302 },
+          "width": 250,
+          "height": 13
+        },
+        {
+          "type": "signature_box",
+          "label": "Signature/Thumb Impression of Applicant",
+          "position": { "x": 685, "y": 251 },
+          "width": 269,
+          "height": 50
+        }
+      ]
+    },
+    {
+      "section": "7. Attestation / For Office Use only",
+      "elements": [
+        {
+          "type": "checkbox",
+          "label": "Certified Copies",
+          "position": { "x": 200, "y": 349 },
+          "width": 14,
+          "height": 10
+        },
+        {
+          "type": "checkbox",
+          "label": "E-KYC data received from UIDAI",
+          "position": { "x": 356, "y": 349 },
+          "width": 14,
+          "height": 10
+        },
+        {
+          "type": "checkbox",
+          "label": "Data received from Offline verification",
+          "position": { "x": 569, "y": 349 },
+          "width": 14,
+          "height": 10
+        },
+        {
+          "type": "checkbox",
+          "label": "Digital KYC Process",
+          "position": { "x": 800, "y": 349 },
+          "width": 14,
+          "height": 10
+        },
+        {
+          "type": "checkbox",
+          "label": "Equivalent e-document",
+          "position": { "x": 200, "y": 367 },
+          "width": 14,
+          "height": 10
+        },
+        {
+          "type": "checkbox",
+          "label": "Video Based KYC",
+          "position": { "x": 356, "y": 367 },
+          "width": 14,
+          "height": 10
+        }
+      ],
+      "subsections": [
+        {
+          "subsection": "KYC documents verification carried out by",
+          "elements": [
+            {
+              "type": "text_field",
+              "label": "Date (DD)",
+              "format": "2 character boxes",
+              "position": { "x": 162, "y": 412 },
+              "width": 38,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Date (MM)",
+              "format": "2 character boxes",
+              "position": { "x": 217, "y": 412 },
+              "width": 38,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Date (YYYY)",
+              "format": "4 character boxes",
+              "position": { "x": 274, "y": 412 },
+              "width": 77,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Name",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 431 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Code",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 449 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Designation",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 467 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Branch",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 484 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "signature_box",
+              "label": "Employee Signature",
+              "position": { "x": 54, "y": 506 },
+              "width": 395,
+              "height": 42
+            },
+            {
+              "type": "text_field",
+              "label": "Institution Name",
+              "format": "20 character boxes",
+              "position": { "x": 555, "y": 412 },
+              "width": 383,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Institution Code",
+              "format": "20 character boxes",
+              "position": { "x": 555, "y": 431 },
+              "width": 383,
+              "height": 13
+            },
+            {
+              "type": "stamp_box",
+              "label": "Institution Stamp",
+              "position": { "x": 514, "y": 451 },
+              "width": 424,
+              "height": 97
+            }
+          ]
+        },
+        {
+          "subsection": "In-Person Verification (IPV) carried out by",
+          "elements": [
+            {
+              "type": "text_field",
+              "label": "Date (DD)",
+              "format": "2 character boxes",
+              "position": { "x": 162, "y": 584 },
+              "width": 38,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Date (MM)",
+              "format": "2 character boxes",
+              "position": { "x": 217, "y": 584 },
+              "width": 38,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Date (YYYY)",
+              "format": "4 character boxes",
+              "position": { "x": 274, "y": 584 },
+              "width": 77,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Name",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 603 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Code",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 621 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Designation",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 639 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "text_field",
+              "label": "Emp. Branch",
+              "format": "15 character boxes",
+              "position": { "x": 162, "y": 656 },
+              "width": 287,
+              "height": 13
+            },
+            {
+              "type": "signature_box",
+              "label": "Employee Signature",
+              "position": { "x": 54, "y": 678 },
+              "width": 395,
+              "height": 42
+            },
+            {
+              "type": "text_field",
+              "label": "Institution Details (Unlabeled Field)",
+              "format": "20 character boxes",
+              "position": { "x": 555, "y": 584 },
+              "width": 383,
+              "height": 13
+            },
+            {
+              "type": "stamp_box",
+              "label": "Institution Stamp",
+              "position": { "x": 514, "y": 604 },
+              "width": 424,
+              "height": 116
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
