@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WAV Quadrature Mixer & Moving Average Scope</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 2rem; max-width: 700px; }
+    .source-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
+    input[type="text"] { flex: 1; padding: 0.4rem 0.6rem; font-family: monospace; font-size: 0.9rem; }
+    button { padding: 0.4rem 0.9rem; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+    canvas { 
+      display: block; 
+      width: 100%; 
+      height: 240px; 
+      background: #111; 
+      border-radius: 6px; 
+      margin-top: 1rem; 
+    }
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .legend span { display: flex; align-items: center; gap: 0.4rem; }
+    .swatch { width: 14px; height: 3px; display: inline-block; }
+    .controls { 
+      margin-top: 0.75rem; 
+      display: flex; 
+      align-items: center; 
+      gap: 1rem; 
+    }
+    input[type="range"] { flex: 1; }
+  </style>
+</head>
+<body>
+  <h2>WAV Quadrature Mixer (MA = 50)</h2>
+
+  <div class="source-row">
+    <input type="file" id="wavInput" accept=".wav,audio/wav" />
+  </div>
+
+  <div class="source-row">
+    <input 
+      type="text" 
+      id="urlInput" 
+      value="https://minusonetwelfth-1.github.io/hello-world/doorbell/doorbell-slice-2.wav" 
+      placeholder="Enter WAV URL..." 
+    />
+    <button id="fetchBtn">Fetch</button>
+  </div>
+
+  <pre id="output">Select a local WAV file or click Fetch...</pre>
+
+  <canvas id="scopeCanvas" width="700" height="240"></canvas>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:#00e676"></i> Sine × Input (MA 50)</span>
+    <span><i class="swatch" style="background:#00b0ff"></i> Cosine × Input (MA 50)</span>
+  </div>
+
+  <div class="controls">
+    <label for="freqSlider">LO Freq: <strong><span id="freqVal">620</span> Hz</strong></label>
+    <input type="range" id="freqSlider" min="600" max="700" step="0.1" value="620" />
+  </div>
+
+  <script>
+    const input = document.getElementById('wavInput');
+    const urlInput = document.getElementById('urlInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const output = document.getElementById('output');
+    const canvas = document.getElementById('scopeCanvas');
+    const ctx = canvas.getContext('2d');
+    const freqSlider = document.getElementById('freqSlider');
+    const freqVal = document.getElementById('freqVal');
+
+    const MA_WINDOW = 50;
+    let samples = null;
+    let sampleRate = 8000;
+
+    // Fast O(N) causal moving average
+    function movingAverage(arr, windowSize) {
+      const out = new Float32Array(arr.length);
+      let sum = 0;
+      for (let i = 0; i < arr.length; i++) {
+        sum += arr[i];
+        if (i >= windowSize) {
+          sum -= arr[i - windowSize];
+        }
+        const count = Math.min(i + 1, windowSize);
+        out[i] = sum / count;
+      }
+      return out;
+    }
+
+    function plotTrace(data, color) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const midY = h / 2;
+      const scale = midY * 1.8;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+
+      const step = Math.max(1, Math.floor(data.length / w));
+      for (let x = 0; x < w; x++) {
+        const start = x * step;
+        if (start >= data.length) break;
+
+        if (step === 1) {
+          const y = midY - data[start] * scale;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        } else {
+          let min = Infinity, max = -Infinity;
+          const end = Math.min(start + step, data.length);
+          for (let j = start; j < end; j++) {
+            if (data[j] < min) min = data[j];
+            if (data[j] > max) max = data[j];
+          }
+          ctx.moveTo(x, midY - max * scale);
+          ctx.lineTo(x, midY - min * scale);
+        }
+      }
+      ctx.stroke();
+    }
+
+    function drawScope() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const midY = h / 2;
+
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(w, midY);
+      ctx.stroke();
+
+      if (!samples || samples.length === 0) return;
+
+      const freq = parseFloat(freqSlider.value);
+      const omega = (2 * Math.PI * freq) / sampleRate;
+
+      const sinProd = new Float32Array(samples.length);
+      const cosProd = new Float32Array(samples.length);
+
+      for (let i = 0; i < samples.length; i++) {
+        const phase = omega * i;
+        sinProd[i] = samples[i] * Math.sin(phase);
+        cosProd[i] = samples[i] * Math.cos(phase);
+      }
+
+      const sinMA = movingAverage(sinProd, MA_WINDOW);
+      const cosMA = movingAverage(cosProd, MA_WINDOW);
+
+      window.sinMixedMA = sinMA;
+      window.cosMixedMA = cosMA;
+
+      plotTrace(sinMA, '#00e676'); // Green: Sine (Q)
+      plotTrace(cosMA, '#00b0ff'); // Blue: Cosine (I)
+    }
+
+    async function decodeAndPlot(arrayBuffer, sourceLabel) {
+      const audioCtx = new AudioContext({ sampleRate: 8000 });
+      try {
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+        samples = audioBuffer.getChannelData(0);
+        sampleRate = audioBuffer.sampleRate;
+
+        window.audioSamples = samples;
+        window.audioBuffer = audioBuffer;
+
+        output.textContent = [
+          `Source: ${sourceLabel}`,
+          `Sample Rate: ${sampleRate} Hz`,
+          `Length: ${samples.length} samples (${audioBuffer.duration.toFixed(2)}s)`,
+          `First 10 samples:\n[${Array.from(samples.slice(0, 10)).map(n => n.toFixed(6)).join(', ')}]`,
+          `\n(Saved to window.audioSamples, window.sinMixedMA, window.cosMixedMA)`
+        ].join('\n');
+
+        drawScope();
+      } finally {
+        await audioCtx.close();
+      }
+    }
+
+    drawScope();
+
+    freqSlider.addEventListener('input', () => {
+      freqVal.textContent = freqSlider.value;
+      drawScope();
+    });
+
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      output.textContent = 'Decoding local file...';
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        await decodeAndPlot(arrayBuffer, file.name);
+      } catch (err) {
+        output.textContent = `Error decoding file: ${err.message}`;
+        console.error(err);
+      }
+    });
+
+    fetchBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      output.textContent = 'Fetching & decoding URL...';
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        await decodeAndPlot(arrayBuffer, url);
+      } catch (err) {
+        output.textContent = `Error fetching/decoding URL: ${err.message}`;
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
