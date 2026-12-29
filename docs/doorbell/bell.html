@@ -63,8 +63,12 @@ f1 = 614.8; f2=752.3
   <div class="controls">
     <label for="freqSlider">LO Freq: <strong><span id="freqVal">614.8</span> Hz</strong></label>
     <input type="range" id="freqSlider" min="600" max="800" step="0.1" value="614.8" />
+    
   </div>
-
+  <div class="controls">
+    <input   type="number"   id="t0_Line"  value="22"   min="0"   max="200"  step="0.2"   style="width: 80px;"   />
+    <input   type="number"   id="delta_t_Line"  value="61.4"   min="1"   max="200"  step="0.2"   style="width: 80px;"   />
+    </div>
   <script>
     const input = document.getElementById('wavInput');
     const urlInput = document.getElementById('urlInput');
@@ -74,10 +78,14 @@ f1 = 614.8; f2=752.3
     const ctx = canvas.getContext('2d');
     const freqSlider = document.getElementById('freqSlider');
     const freqVal = document.getElementById('freqVal');
+    const t0_Line = document.getElementById('t0_Line');
+    const delta_t_Line = document.getElementById('delta_t_Line'); 
 
     const MA_WINDOW = 50;
     let samples = null;
     let sampleRate = 8000;
+    let t0_ms = parseFloat(t0_Line.value);
+    let delta_t_ms = parseFloat(delta_t_Line.value);
 
     // Fast O(N) causal moving average
     function movingAverage(arr, windowSize) {
@@ -163,6 +171,7 @@ f1 = 614.8; f2=752.3
 
       plotTrace(sinMA, '#00e676'); // Green: Sine (Q)
       plotTrace(cosMA, '#00b0ff'); // Blue: Cosine (I)
+      drawLines(canvas, t0_ms, delta_t_ms, samples.length); 
     }
 
     async function decodeAndPlot(arrayBuffer, sourceLabel) {
@@ -228,6 +237,55 @@ f1 = 614.8; f2=752.3
         console.error(err);
       }
     });
+
+
+    function drawLines(canvas, t0_ms, delta_t_ms, dataLength) {
+  if (!Number.isFinite(t0_ms) || !Number.isFinite(delta_t_ms) || delta_t_ms <= 0) return;
+
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const sampleRate = 8000;
+
+  // Matches plotTrace's exact samples-per-pixel step
+  const step = Math.max(1, Math.floor(dataLength / w));
+
+  // Convert milliseconds to sample index, then divide by step to get X pixel
+  const startSample = (t0_ms / 1000) * sampleRate;
+  const stepSamples = (delta_t_ms / 1000) * sampleRate;
+
+  const yTop = h * 0.05;
+  const yBottom = h * 0.95;
+
+  ctx.save();
+  ctx.strokeStyle = 'lightgrey';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+
+  for (let s = startSample; ; s += stepSamples) {
+    const x = s / step;
+    if (x >= w) break;
+    if (x >= 0) {
+      // Adding 0.5 aligns 1px strokes crisply on the pixel grid
+      const crispX = Math.floor(x) + 0.5;
+      ctx.moveTo(crispX, yTop);
+      ctx.lineTo(crispX, yBottom);
+    }
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+
+t0_Line.addEventListener('input', () => {
+t0_ms = parseFloat(t0_Line.value);
+drawScope();
+});
+
+delta_t_Line.addEventListener('input', () => {
+delta_t_ms = parseFloat(delta_t_Line.value);  
+drawScope();
+});
   </script>
 </body>
 </html>
