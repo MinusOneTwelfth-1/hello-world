@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StickS3 Web Bluetooth</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
+    button, input { padding: 0.5rem; font-size: 1rem; }
+    #log { background: #111; color: #0f0; padding: 1rem; height: 200px; overflow-y: auto; font-family: monospace; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h2>StickS3 BLE Console</h2>
+  <button id="connectBtn">Connect to StickS3</button>
+  <div style="margin-top: 1rem;">
+    <input id="msgInput" type="text" placeholder="Message to StickS3" disabled>
+    <button id="sendBtn" disabled>Send</button>
+  </div>
+  <div id="log"></div>
+
+  <script>
+    const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // Browser -> StickS3
+    const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // StickS3 -> Browser
+
+    let rxCharacteristic = null;
+    const logEl = document.getElementById('log');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function log(text) {
+      logEl.innerHTML += `<div>${text}</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'StickS3-BLE' }],
+          optionalServices: [NUS_SERVICE]
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+          log('⚠️ Disconnected');
+          msgInput.disabled = true;
+          sendBtn.disabled = true;
+        });
+
+        log('Connecting...');
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        rxCharacteristic = await service.getCharacteristic(NUS_RX);
+        const txCharacteristic = await service.getCharacteristic(NUS_TX);
+
+        await txCharacteristic.startNotifications();
+        txCharacteristic.addEventListener('characteristicvaluechanged', (e) => {
+          const text = new TextDecoder().decode(e.target.value);
+          log(`<b>StickS3:</b> ${text}`);
+        });
+
+        log('✅ Connected to StickS3-BLE');
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+      } catch (err) {
+        log(`❌ Error: ${err.message}`);
+      }
+    });
+
+    sendBtn.addEventListener('click', async () => {
+      if (!rxCharacteristic || !msgInput.value) return;
+      const data = new TextEncoder().encode(msgInput.value);
+      await rxCharacteristic.writeValueWithoutResponse(data);
+      log(`<b>You:</b> ${msgInput.value}`);
+      //msgInput.value = '';
+    });
+  </script>
+</body>
+</html>
