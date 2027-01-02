@@ -4,6 +4,7 @@ from micropython import const
 _IRQ_CENTRAL_CONNECT = const(1)
 _IRQ_CENTRAL_DISCONNECT = const(2)
 _IRQ_GATTS_WRITE = const(3)
+_IRQ_MTU_EXCHANGED = const(21)
 
 _FLAG_READ = const(0x0002)
 _FLAG_WRITE_NO_RESPONSE = const(0x0004)
@@ -21,10 +22,12 @@ class BLEUART:
         self._on_rx = on_rx
         self._rx_buffer = bytearray()
         self._connections = set()
+        self._mtus = {}
 
         self._ble = bluetooth.BLE()
         self._ble.active(False)
         self._ble.active(True)
+        self._ble.config(mtu=256)
         self._ble.config(gap_name=name, bond=False, mitm=False, io=0)
         self._ble.irq(self._irq)
 
@@ -48,9 +51,14 @@ class BLEUART:
     def _irq(self, event, data):
         if event == _IRQ_CENTRAL_CONNECT:
             self._connections.add(data[0])
+            self._mtus[data[0]] = 23
         elif event == _IRQ_CENTRAL_DISCONNECT:
             self._connections.discard(data[0])
+            self._mtus.pop(data[0], None)
             self._advertise()
+        elif event == _IRQ_MTU_EXCHANGED:
+            conn_handle, mtu = data
+            self._mtus[conn_handle] = mtu
         elif event == _IRQ_GATTS_WRITE and data[1] == self._handle_rx:
             raw = self._ble.gatts_read(self._handle_rx)
             if self._on_rx:
@@ -69,7 +77,11 @@ class BLEUART:
             return False
         payload = data.encode("utf-8") if isinstance(data, str) else data
         for conn in self._connections:
-            self._ble.gatts_notify(conn, self._handle_tx, payload)
+            chunk_size = max(1, self._mtus.get(conn, 23) - 3)
+            for offset in range(0, len(payload), chunk_size):
+                self._ble.gatts_notify(
+                    conn, self._handle_tx, payload[offset : offset + chunk_size]
+                )
         return True
 
     def read(self):

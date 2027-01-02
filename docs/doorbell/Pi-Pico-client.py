@@ -1,4 +1,5 @@
 import bluetooth
+import json
 import time
 from micropython import const
 
@@ -18,6 +19,7 @@ _IRQ_GATTC_CHARACTERISTIC_RESULT = const(11)
 _IRQ_GATTC_CHARACTERISTIC_DONE = const(12)
 _IRQ_GATTC_WRITE_DONE = const(17)
 _IRQ_GATTC_NOTIFY = const(18)
+_IRQ_MTU_EXCHANGED = const(21)
 
 def decode_name(adv_data):
     i = 0
@@ -35,6 +37,7 @@ class BLEUartClient:
     def __init__(self, target_name="M5StickS3"):
         self.ble = bluetooth.BLE()
         self.ble.active(True)
+        self.ble.config(mtu=256)
         self.ble.irq(self._irq)
         self.target_name = target_name
         self.reset_state()
@@ -50,7 +53,11 @@ class BLEUartClient:
         self.scan_done = False
         self.services_done = False
         self.chars_done = False
-        self.last_rx = b""
+        self.mtu_exchange_done = False
+        self.mtu = 23
+        self.last_rx = None
+        self.last_rx_raw = b""
+        self.rx_buffer = bytearray()
 
     def _irq(self, event, data):
         if event == _IRQ_SCAN_RESULT:
@@ -96,8 +103,33 @@ class BLEUartClient:
 
         elif event == _IRQ_GATTC_NOTIFY:
             conn_handle, value_handle, notify_data = data
-            self.last_rx = bytes(notify_data)
-            print(f"\n[RX from M5StickS3]: {self.last_rx}")
+            if conn_handle == self.conn_handle and value_handle == self.tx_handle:
+                self.rx_buffer.extend(notify_data)
+                while True:
+                    message_end = self.rx_buffer.find(b"\n")
+                    if message_end < 0:
+                        break
+                    self.last_rx_raw = bytes(self.rx_buffer[: message_end + 1])
+                    self.rx_buffer = self.rx_buffer[message_end + 1 :]
+                    try:
+                        message = json.loads(self.last_rx_raw.decode("utf-8"))
+                    except (UnicodeError, ValueError) as exc:
+                        self.last_rx = None
+                        print(f"[BLE] Invalid JSON notification: {exc}")
+                        continue
+                    if not isinstance(message, dict):
+                        self.last_rx = None
+                        print("[BLE] Ignoring JSON notification that is not an object.")
+                        continue
+                    self.last_rx = message
+                    print(f"\n[RX from M5StickS3]: {self.last_rx}")
+
+        elif event == _IRQ_MTU_EXCHANGED:
+            conn_handle, mtu = data
+            if conn_handle == self.conn_handle:
+                self.mtu = mtu
+                self.mtu_exchange_done = True
+                print(f"[BLE] Negotiated MTU: {mtu}")
 
     def connect(self, scan_ms=5000):
         self.reset_state()
@@ -116,6 +148,14 @@ class BLEUartClient:
             if time.ticks_diff(time.ticks_ms(), t0) > 5000:
                 print("[BLE] Connection timeout.")
                 return False
+            time.sleep_ms(50)
+
+        self.ble.gattc_exchange_mtu(self.conn_handle)
+        t0 = time.ticks_ms()
+        while not self.mtu_exchange_done:
+            if time.ticks_diff(time.ticks_ms(), t0) > 5000:
+                print(f"[BLE] MTU exchange timed out; using MTU {self.mtu}.")
+                break
             time.sleep_ms(50)
 
         # Discover UART service & characteristics
@@ -155,5 +195,5 @@ class BLEUartClient:
             self.ble.gap_disconnect(self.conn_handle)
 
 # Initialize and connect, then exit cleanly to REPL
-client = BLEUartClient("M5StickS3")
+client = BLEUartClient("StickS3-BLE")
 # client.connect()

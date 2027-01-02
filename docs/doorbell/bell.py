@@ -6,6 +6,8 @@ import ble_uart
 from ble_uart import BLEUART
 from M5 import Power
 import json
+from M5 import Display
+
 
 M5.begin()
 M5.Speaker.end()
@@ -33,7 +35,9 @@ def handle_rx(msg):
     js["Noise"][2] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fn3, sampRate=8000)
     js["RMS"] = RMS(bx)
     # js["Dummy"]= 1.23
-    js["Charging"] = M5.Power.isCharging()
+    chg=M5.Power.isCharging()
+    js["Charging"] = chg
+    chsym = "+" if chg else " "
 
     
     print(f"Batt: {M5.Power.getBatteryLevel()}%")
@@ -42,12 +46,17 @@ def handle_rx(msg):
     js_str =  (json.dumps(js) + "\n").encode("utf-8")
     uart.send(js_str)  # Send the string representation of the dictionary over UART
 
-    if M5.Power.getBatteryLevel() < 45:
+    btl = M5.Power.getBatteryLevel()
+    val = float(btl)        
+    if btl < 45:
         M5.Power.setBatteryCharge(True)  # turn on charging
-    if M5.Power.getBatteryLevel() > 75:
+    if btl > 75:
         M5.Power.setBatteryCharge(False)  # turn off charging
+    Display.setFont(M5.Lcd.FONTS.DejaVu18)
+    Display.drawString(f"{btl} {chsym}   ", 2, 2)
 
 uart = BLEUART("StickS3-BLE",on_rx = handle_rx)
+print("BLE UART initialized. Waiting for connection...")
 
 def record_pcm16(time_ms, rate=8000):
     redDot(True)  # Indicate recording is in progress
@@ -66,10 +75,6 @@ def record_pcm16(time_ms, rate=8000):
         
     redDot(False)  # Indicate recording is complete
     return buf
-
-
-
-
 
 
 def scope(buffer, N_samples, N_start=0, auto_scale=True, rotation=1):
@@ -117,7 +122,7 @@ def scope(buffer, N_samples, N_start=0, auto_scale=True, rotation=1):
 
     M5.Lcd.setCursor(4, 4)
     M5.Lcd.setTextColor(0xFFFFFF, 0x000000)
-    M5.Lcd.print(f"[{start}:{start + n}] Peak:{peak}")
+    # M5.Lcd.print(f"[{start}:{start + n}] Peak:{peak}")
 
 
 def RMS(buffer):
