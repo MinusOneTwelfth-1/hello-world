@@ -4,23 +4,48 @@ import time
 import math
 import ble_uart
 from ble_uart import BLEUART
-
+from M5 import Power
+import json
 
 M5.begin()
 M5.Speaker.end()
 M5.Mic.begin()
 time.sleep_ms(300)  # Let ES8311 analog bias and clocks settle once
 
+fs1 = 614.8              # lower warble frequency
+fs2 = 752.3              # upper warble frequency
+fn1 = 500              # lower background frequency
+fn2 = (fs1 + fs2) / 2   # middle background frequency
+fn3 = 820               # upper background frequency
 
 def handle_rx(msg):
     print("Received from browser:", msg)
-    bx=record_pcm16(100, 8000)
-    scope(bx, len(bx)-1, 0, True, 1) 
-    mag = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=614, sampRate=8000)
+    bx=record_pcm16(62, 8000)
+    scope(bx, 90, 25, True, 1) 
+    js={"Batt": M5.Power.getBatteryLevel()}
+    js["Sig"] = [0, 0]
+    js["Sig"][0] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fs1, sampRate=8000)
+    js["Sig"][1] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fs2, sampRate=8000)
+    js["Noise"] = [0, 0,0]
+
+    js["Noise"][0] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fn1, sampRate=8000)
+    js["Noise"][1] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fn2, sampRate=8000)
+    js["Noise"][2] = goertzel(bx,  N_samplesToInclude=len(bx)-1, N_startingFrom=1, targetFreqHz=fn3, sampRate=8000)
+    js["RMS"] = RMS(bx)
+    # js["Dummy"]= 1.23
+    js["Charging"] = M5.Power.isCharging()
+
     
-    print(mag)
-    uart.send(f"{mag:.2f}")
-    
+    print(f"Batt: {M5.Power.getBatteryLevel()}%")
+    print(js) # will this work? print(js) works in micropython, but not in browser console
+    # how to package js for uart?
+    js_str =  (json.dumps(js) + "\n").encode("utf-8")
+    uart.send(js_str)  # Send the string representation of the dictionary over UART
+
+    if M5.Power.getBatteryLevel() < 45:
+        M5.Power.setBatteryCharge(True)  # turn on charging
+    if M5.Power.getBatteryLevel() > 75:
+        M5.Power.setBatteryCharge(False)  # turn off charging
 
 uart = BLEUART("StickS3-BLE",on_rx = handle_rx)
 
@@ -93,6 +118,23 @@ def scope(buffer, N_samples, N_start=0, auto_scale=True, rotation=1):
     M5.Lcd.setCursor(4, 4)
     M5.Lcd.setTextColor(0xFFFFFF, 0x000000)
     M5.Lcd.print(f"[{start}:{start + n}] Peak:{peak}")
+
+
+def RMS(buffer):
+    n = len(buffer)
+    if n == 0:
+        return 0.0
+
+    total = 0.0
+    for sample in buffer:
+        total += sample
+    mean = total / n
+
+    squared_sum = 0.0
+    for sample in buffer:
+        centered_sample = sample - mean
+        squared_sum += centered_sample * centered_sample
+    return math.sqrt(squared_sum / n)
 
 
 

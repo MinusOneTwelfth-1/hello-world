@@ -7,6 +7,28 @@
     body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
     button, input { padding: 0.5rem; font-size: 1rem; }
     #log { background: #111; color: #0f0; padding: 1rem; height: 200px; overflow-y: auto; font-family: monospace; margin-top: 1rem; }
+    #levels { margin-top: 1.5rem; }
+    #chart { display: flex; gap: 0.5rem; height: 250px; border-bottom: 1px solid #888; }
+    .chart-column { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+    .chart-value { height: 1.25rem; font: 0.75rem monospace; }
+    .chart-raw-value { height: 1.25rem; color: #555; font: 0.7rem monospace; }
+    .bar-area { position: relative; width: 100%; height: 175px; }
+    .bar { position: absolute; left: 22.5%; width: 55%; max-width: 42px; background: #2583c5; }
+    .zero-line { position: absolute; top: var(--zero-position); left: 0; right: 0; border-top: 1px solid #888; }
+    .chart-label { padding: 0.4rem 0 0.5rem; font-size: 0.8rem; }
+    #chartLayout { display: flex; align-items: stretch; gap: 0.5rem; }
+    #chart { flex: 1; min-width: 0; }
+    #purityMeter { display: flex; flex: 0 0 2.5rem; flex-direction: column; align-items: center; justify-content: flex-end; height: 250px; font: 0.7rem monospace; }
+    .purity-heading, #purityValue { height: 1.25rem; }
+    .purity-track-wrap { position: relative; width: 2rem; height: 175px; }
+    #purityTrack { position: absolute; top: 0; right: 0; bottom: 0; width: 0.75rem; overflow: hidden; border: 1px solid #777; background: #eee; box-sizing: border-box; }
+    #purityBar { position: absolute; right: 0; bottom: 0; left: 0; height: 0%; background: #2583c5; }
+    .purity-limit { position: absolute; left: 0; }
+    .purity-limit-top { top: 0; }
+    .purity-limit-bottom { bottom: 0; }
+    .beep-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .beep-controls input { width: 6rem; }
+    #measurementLog { box-sizing: border-box; width: 100%; margin-top: 0.5rem; font: 0.8rem monospace; }
   </style>
 </head>
 <body>
@@ -17,6 +39,34 @@
     <button id="sendBtn" disabled>Send</button>
   </div>
   <div id="log"></div>
+  <section id="levels" aria-labelledby="levelsHeading">
+    <h3 id="levelsHeading">Measurement levels</h3>
+    <div class="beep-controls">
+      <button id="beepBtn" type="button">Beep</button>
+      <input id="frequency1" type="text" inputmode="decimal" value="614.8" aria-label="First frequency in hertz">
+      <input id="frequency2" type="text" inputmode="decimal" value="750.2" aria-label="Second frequency in hertz">
+    </div>
+    <div id="chartStatus" aria-live="polite">Waiting for a measurement.</div>
+    <div id="chartLayout">
+      <div id="chart" role="img" aria-label="Measurement levels: no data"></div>
+      <aside id="purityMeter" aria-label="Purity ratio">
+        <div class="purity-heading">Purity</div>
+        <div id="purityValue">—</div>
+        <div class="purity-track-wrap">
+          <span class="purity-limit purity-limit-top">1</span>
+          <div id="purityTrack" role="meter" aria-label="Purity ratio" aria-valuemin="0" aria-valuemax="1">
+            <div id="purityBar"></div>
+          </div>
+          <span class="purity-limit purity-limit-bottom">0</span>
+        </div>
+        <div class="chart-label">ratio</div>
+      </aside>
+    </div>
+  </section>
+  <section aria-labelledby="measurementLogHeading">
+    <h3 id="measurementLogHeading">Measurement log</h3>
+    <textarea id="measurementLog" rows="8" readonly spellcheck="false">time,f1,f2,noise1,sig1,noise2,sig2,noise3,purity</textarea>
+  </section>
 
   <script>
     const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
@@ -27,11 +77,222 @@
     const logEl = document.getElementById('log');
     const msgInput = document.getElementById('msgInput');
     const sendBtn = document.getElementById('sendBtn');
+    const chartEl = document.getElementById('chart');
+    const chartStatus = document.getElementById('chartStatus');
+    const purityTrack = document.getElementById('purityTrack');
+    const purityBar = document.getElementById('purityBar');
+    const purityValue = document.getElementById('purityValue');
+    const frequency1Input = document.getElementById('frequency1');
+    const frequency2Input = document.getElementById('frequency2');
+    const measurementLogEl = document.getElementById('measurementLog');
+    const chartNames = ['noise1', 'sig1', 'noise2', 'sig2', 'noise3'];
+    const dbPerPercent = 0.5;
+    const zeroPositionPercent = 75;
+    const chartMinDb = -(100 - zeroPositionPercent) * dbPerPercent;
+    const chartMaxDb = zeroPositionPercent * dbPerPercent;
+    const zeroPosition = `${zeroPositionPercent}%`;
+    const chartBars = chartNames.map((name) => {
+      const column = document.createElement('div');
+      column.className = 'chart-column';
+
+      const value = document.createElement('div');
+      value.className = 'chart-value';
+      value.textContent = '—';
+
+      const rawValue = document.createElement('div');
+      rawValue.className = 'chart-raw-value';
+      rawValue.textContent = '—';
+
+      const barArea = document.createElement('div');
+      barArea.className = 'bar-area';
+      barArea.style.setProperty('--zero-position', zeroPosition);
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const zeroLine = document.createElement('div');
+      zeroLine.className = 'zero-line';
+      barArea.appendChild(bar);
+      barArea.appendChild(zeroLine);
+
+      const label = document.createElement('div');
+      label.className = 'chart-label';
+      label.textContent = name;
+
+      column.append(value, rawValue, barArea, label);
+      chartEl.appendChild(column);
+      return { bar, barArea, value, rawValue };
+    });
+    let responseBuffer = '';
+    let audioContext = null;
+    let beepEndAt = 0;
 
     function log(text) {
       logEl.innerHTML += `<div>${text}</div>`;
       logEl.scrollTop = logEl.scrollHeight;
     }
+
+    function triggerMeasurement() {
+      if (performance.now() >= beepEndAt) return;
+      if (!msgInput.value.trim()) msgInput.value = '?';
+      sendBtn.dispatchEvent(new Event('click'));
+    }
+
+    function scheduleNextMeasurement() {
+      if (performance.now() >= beepEndAt) return;
+      window.setTimeout(triggerMeasurement, 5 + Math.random() * 50);
+    }
+
+    function updateChart(data) {
+      const levels = getMeasurementLevels(data);
+      if (!levels) return;
+
+      levels.forEach((level, index) => {
+        const db = level > 0 ? 20 * Math.log10(level / 300) : chartMinDb;
+        const clampedDb = Math.max(chartMinDb, Math.min(db, chartMaxDb));
+        const top = clampedDb >= 0
+          ? zeroPositionPercent - clampedDb / dbPerPercent
+          : zeroPositionPercent;
+        const height = Math.abs(clampedDb) / dbPerPercent;
+        const { bar, value, rawValue } = chartBars[index];
+        bar.style.top = `${top}%`;
+        bar.style.height = `${height}%`;
+        bar.style.borderRadius = clampedDb >= 0 ? '3px 3px 0 0' : '0 0 3px 3px';
+        value.textContent = `${clampedDb.toFixed(1)} dB`;
+        rawValue.textContent = String(level);
+      });
+      chartEl.setAttribute('aria-label',
+        chartNames.map((name, index) =>
+          `${name}: ${chartBars[index].rawValue.textContent} raw, ${chartBars[index].value.textContent}`).join(', '));
+      chartStatus.textContent = 'Latest measurement (0 dB = level 300; zero at 25% from bottom; 5 dB per 10% height)';
+    }
+
+    function updatePurity(data) {
+      const ratio = getPurityRatio(data);
+      if (ratio === null) {
+        purityValue.textContent = '—';
+        purityBar.style.height = '0%';
+        purityTrack.removeAttribute('aria-valuenow');
+        purityTrack.removeAttribute('aria-valuetext');
+        return;
+      }
+
+      const displayRatio = Math.min(ratio, 1);
+      purityValue.textContent = ratio.toFixed(2);
+      purityBar.style.height = `${displayRatio * 100}%`;
+      purityTrack.setAttribute('aria-valuenow', displayRatio.toFixed(2));
+      purityTrack.setAttribute('aria-valuetext', ratio.toFixed(2));
+    }
+
+    function getPurityRatio(data) {
+      if (!data || !Array.isArray(data.Sig) || data.Sig.length < 2 ||
+          !Number.isFinite(data.Sig[0]) || !Number.isFinite(data.Sig[1]) ||
+          !Number.isFinite(data.RMS) || data.RMS <= 0) {
+        return null;
+      }
+
+      const signalRms = Math.sqrt((data.Sig[0] ** 2 + data.Sig[1] ** 2) / 2);
+      const ratio = signalRms / data.RMS;
+      return Number.isFinite(ratio) ? ratio : null;
+    }
+
+    function getMeasurementLevels(data) {
+      if (!data || !Array.isArray(data.Noise) || data.Noise.length < 3 ||
+          !Array.isArray(data.Sig) || data.Sig.length < 2) {
+        return null;
+      }
+
+      const levels = [data.Noise[0], data.Sig[0], data.Noise[1], data.Sig[1], data.Noise[2]];
+      return levels.every(Number.isFinite) ? levels : null;
+    }
+
+    function appendMeasurementLog(data) {
+      const levels = getMeasurementLevels(data);
+      if (!levels) return;
+      const purity = getPurityRatio(data);
+
+      const row = [
+        new Date().toTimeString().slice(0, 8),
+        formatLogNumber(frequency1Input.value),
+        formatLogNumber(frequency2Input.value),
+        ...levels.map(formatLogNumber),
+        purity === null ? '' : formatLogNumber(purity)
+      ];
+      measurementLogEl.value += `\n${row.join(',')}`;
+      measurementLogEl.scrollTop = measurementLogEl.scrollHeight;
+    }
+
+    function formatLogNumber(value) {
+      const text = String(value).trim();
+      if (!text) return '';
+      const number = Number(text);
+      return Number.isFinite(number) ? number.toFixed(2) : '';
+    }
+
+    function parseMeasurement(text) {
+      try {
+        return JSON.parse(text);
+      } catch {
+        // The device currently sends Python's dict string representation.
+        return JSON.parse(text.replace(/'([^']+)'\s*:/g, '"$1":'));
+      }
+    }
+
+    document.getElementById('beepBtn').addEventListener('click', async () => {
+      const frequencies = [
+        Number(frequency1Input.value),
+        Number(frequency2Input.value)
+      ];
+      if (frequencies.some((frequency) =>
+        !Number.isFinite(frequency) || frequency <= 0 || frequency > 20000)) {
+        chartStatus.textContent = 'Enter frequencies greater than 0 and no higher than 20000 Hz.';
+        return;
+      }
+
+      const beepBtn = document.getElementById('beepBtn');
+      const segmentSeconds = 61 / 1000;
+      const segmentCount = 21;
+      const totalSeconds = segmentSeconds * segmentCount;
+      beepBtn.disabled = true;
+      beepBtn.textContent = 'Playing...';
+
+      try {
+        audioContext = audioContext || new AudioContext();
+        await audioContext.resume();
+
+        const startTime = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.frequency.setValueAtTime(frequencies[0], startTime);
+        for (let segment = 1; segment < segmentCount; segment++) {
+          oscillator.frequency.setValueAtTime(
+            frequencies[segment % 2],
+            startTime + segment * segmentSeconds
+          );
+        }
+
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(0.15, startTime + 0.003);
+        gain.gain.setValueAtTime(0.15, startTime + totalSeconds - 0.003);
+        gain.gain.linearRampToValueAtTime(0, startTime + totalSeconds);
+        oscillator.addEventListener('ended', () => {
+          oscillator.disconnect();
+          gain.disconnect();
+          beepBtn.disabled = false;
+          beepBtn.textContent = 'Beep';
+        }, { once: true });
+        oscillator.start(startTime);
+        oscillator.stop(startTime + totalSeconds);
+        beepEndAt = performance.now() + totalSeconds * 1000;
+        const sendDelayMs = 50 + Math.random() * 100;
+        window.setTimeout(triggerMeasurement, sendDelayMs);
+        log(`Beep: ${frequencies[0]} Hz / ${frequencies[1]} Hz, 61 ms × 21.`);
+      } catch (err) {
+        beepBtn.disabled = false;
+        beepBtn.textContent = 'Beep';
+        chartStatus.textContent = `Beep failed: ${err.message}`;
+      }
+    });
 
     document.getElementById('connectBtn').addEventListener('click', async () => {
       try {
@@ -56,6 +317,21 @@
         txCharacteristic.addEventListener('characteristicvaluechanged', (e) => {
           const text = new TextDecoder().decode(e.target.value);
           log(`<b>StickS3:</b> ${text}`);
+          responseBuffer += text;
+          const end = responseBuffer.indexOf('}');
+          if (end === -1) return;
+
+          const responseText = responseBuffer.slice(0, end + 1);
+          responseBuffer = responseBuffer.slice(end + 1);
+          try {
+            const data = parseMeasurement(responseText);
+            updateChart(data);
+            updatePurity(data);
+            appendMeasurementLog(data);
+          } catch (err) {
+            log(`❌ Invalid measurement: ${err.message}`);
+          }
+          scheduleNextMeasurement();
         });
 
         log('✅ Connected to StickS3-BLE');
